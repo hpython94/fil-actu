@@ -81,9 +81,9 @@ const go = (id) => {
 const cur = () => { const f = $("feed"), k = [...f.children]; return k.reduce((b, e) => (Math.abs(e.offsetTop - f.scrollTop) < Math.abs(b.offsetTop - f.scrollTop) ? e : b), k[0]); };
 
 const appeler = async (route, corps) => {
-  const r = await fetch(FIL_API + "/" + route, { method: corps ? "POST" : "GET", headers: { "x-fil-code": code, ...(corps ? { "content-type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
+  const r = await fetch(FIL_API + "/" + route, { method: corps ? "POST" : "GET", headers: { "x-fil-code": encodeURIComponent(code), ...(corps ? { "content-type": "application/json" } : {}) }, body: corps ? JSON.stringify(corps) : undefined });
   if (r.status === 401) throw Object.assign(new Error("Code refusé."), { refus: true });
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erreur ?? "Le serveur ne répond pas.");
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.erreur ?? "Le serveur ne répond pas."), { aCreer: j.aCreer === true }); }
   return r.json();
 };
 // L'ordre ne bouge jamais pendant la lecture : les nouveautés attendent derrière un bouton.
@@ -123,13 +123,15 @@ const activer = async () => {
 
 // Tant que l'accueil est affiché, le reste est neutralisé pour le clavier et VoiceOver.
 const fond = (off) => document.querySelectorAll("header,main,nav").forEach((x) => { x.inert = off; });
-const accueil = (erreur = "") => {
+const accueil = (erreur = "", creer = false) => {
   const a = $("accueil"); a.hidden = false; fond(true);
   if (iphone && !installee) { a.innerHTML = `<h2>Installe Fil actu</h2><p>Sur iPhone, les notifications ne marchent que depuis l'écran d'accueil.</p><ol><li>Ouvre cette page dans Safari.</li><li>Ouvre le menu à gauche de l'adresse, puis « Partager ». Sur un iOS plus ancien, appuie sur le bouton de partage.</li><li>Choisis « Sur l'écran d'accueil », au besoin après « En voir plus ».</li><li>Ouvre l'app depuis sa nouvelle icône.</li></ol>`; return; }
-  a.innerHTML = `<h2>Bienvenue</h2><p>Saisis ton code d'accès. Il restera enregistré sur cet appareil.</p><form><input id="code" type="password" autocomplete="current-password" aria-label="Code d'accès" required><p class="err" role="alert">${esc(erreur)}</p><button>Entrer</button></form>`;
+  // Premier passage : on demande au serveur s'il faut choisir un code ou saisir le sien.
+  if (!creer && !erreur) appeler("news").catch((x) => { if (x.aCreer && !$("code")?.value) accueil("", true); });
+  a.innerHTML = `${creer ? "<h2>Choisis ton code</h2><p>12 caractères minimum, par exemple quatre mots. Note-le : il te servira aussi sur ton autre appareil.</p>" : "<h2>Bienvenue</h2><p>Saisis ton code d'accès. Il restera enregistré sur cet appareil.</p>"}<form><input id="code" ${creer ? 'type="text" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="12"' : 'type="password" autocomplete="current-password"'} aria-label="Code d'accès" required><p class="err" role="alert">${esc(erreur)}</p><button>${creer ? "Créer mon code" : "Entrer"}</button></form>`;
   a.querySelector("form").onsubmit = async (e) => {
     e.preventDefault(); code = $("code").value.trim();
-    try { D = await appeler("news"); garder("fil-code", code); garder("fil-donnees", D); a.hidden = true; fond(false); drawFeed(); show("feed"); if ("PushManager" in window && Notification.permission === "default") proposer(); }
+    try { if (creer) await appeler("code", { code }); D = await appeler("news"); garder("fil-code", code); garder("fil-donnees", D); a.hidden = true; fond(false); drawFeed(); show("feed"); if ("PushManager" in window && Notification.permission === "default") proposer(); }
     catch (x) { code = ""; a.querySelector(".err").textContent = x.message; }
   };
 };
