@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Fil actu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e1012" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fil actu">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1>Fil actu</h1><div id="chips" role="group" aria-label="Thèmes"></div></header>
+<main>
+<div id="feed" tabindex="0" aria-label="Fil de news"></div>
+<button id="neuf" hidden></button>
+<section id="list" hidden><h2>Toutes les news</h2><div class="tools"><input id="q" type="search" placeholder="Rechercher : Cuba, BCE, pétrole" aria-label="Rechercher"><button id="sv" aria-pressed="false">Enregistrées</button></div><div id="rows"></div></section>
+<section id="agenda" hidden><h2>À suivre</h2><div id="evs"></div><div id="etat"></div></section>
+</main>
+<nav aria-label="Vues"><button id="nFeed" aria-pressed="true">Fil</button><button id="nList" aria-pressed="false">Liste</button><button id="nAgenda" aria-pressed="false">Agenda</button></nav>
+<div id="accueil" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
